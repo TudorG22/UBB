@@ -1,0 +1,11 @@
+tema: poza 26 nov + 
+
+- linie continua intre R2 R3 si R4 e o retea de rutere cu un switch la mijloc
+- chestiile alea gen priza is switchuri si se baga in portul "tran? drunk?" ??
+- liniile pe cablurile care ies din rutere is switchuri
+- 5 rutere
+	- 1 are 3 placi retea
+	- 2 are 4
+	- 3 are 4
+	- 4 are 3
+	- 5 are 3

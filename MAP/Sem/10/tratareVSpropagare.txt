@@ -1,0 +1,16 @@
+Tratare = try-catch
+Propagare = throws
+Tratare (try-catch): prindem exceptia in metoda curenta si executam codul din catch pentru a gestiona eroarea.
+
+Propagare: daca exceptia nu este prinsa, aceasta este transmisa automat metodei apelante, pana cand este tratata. Daca nu este tratata deloc, firul de executie se opreste.
+
+throw: arunca efectiv o exceptie.
+throws: declara ca o metoda poate propaga o anumita exceptie.
+
+Checked exceptions: compilatorul verifica daca exceptiile sunt tratate cu try-catch sau declarate cu throws.
+
+Unchecked exceptions: compilatorul nu impune tratarea sau declararea propagarii acestora.
+
+Tratam o exceptie atunci cand metoda curenta stie cum sa gestioneze eroarea (de exemplu, sa ceara din nou o valoare utilizatorului).
+
+Propagam o exceptie atunci cand metoda curenta nu stie cum sa gestioneze eroarea, lasand metoda apelanta sa decida ce trebuie facut.é

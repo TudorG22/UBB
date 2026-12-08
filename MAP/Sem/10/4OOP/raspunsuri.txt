@@ -1,0 +1,11 @@
+1. B) Default Model
+2. B) Dog bkars 
+3. A) An abstract class can have both abstract and concrete methods.
+4. A) Interface A       # deoarece in clasa C avem "A.super.show();"
+5. B) Enum constants are implicitly static and final.
+6. B) Child
+7. C) public members are accessible from any other class.
+8. B) Java
+9. B) 2     # este apelat de 2 ori constructorul si count este static apartinand clasei si nu obiectului
+10. B) Overloading is when two methods in the same class have the same name but different parameters, while
+overriding is redefining a method in a subclass.

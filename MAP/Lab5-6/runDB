@@ -1,0 +1,17 @@
+#!/bin/sh
+cd "$(dirname "$0")" || exit 1
+
+if ! grep -Eq '^[[:space:]]*repository\.type[[:space:]]*=[[:space:]]*DATABASE[[:space:]]*$' src/main/resources/config.properties; then
+    echo "Seteaza repository.type=DATABASE in src/main/resources/config.properties."
+    exit 1
+fi
+
+task_pg_dir="$HOME/.local/ubb-postgresql"
+if [ -x "$task_pg_dir/usr/lib/postgresql/16/bin/pg_isready" ]; then
+    if ! LD_LIBRARY_PATH="$task_pg_dir/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+        "$task_pg_dir/usr/lib/postgresql/16/bin/pg_isready" -h 127.0.0.1 -p 5432 >/dev/null 2>&1; then
+        "$task_pg_dir/start" || exit 1
+    fi
+fi
+
+exec ./gradlew run --quiet

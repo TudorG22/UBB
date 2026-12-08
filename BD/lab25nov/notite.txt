@@ -1,0 +1,17 @@
++ poza aifon 25 nov
+
+- clustered index automat pe id-uri
+- non clustered index este pe o parte din date
+    - optimiezaza interogariile pe tablea
+    - este an pointer
+
+- B-tree (binary tree, dar nu neaparat) -> se organizeaza automat indexii
+
+=> de facut pe baza de date:
+    - index nonclustered simplu SI multicoloana
+    - index clustered
+
+    - se alege 1 tabel si 1 index nonclustered
+        - se experimenteaza 1 interogare select+where:
+            - cu index 
+            - fara index 

@@ -1,0 +1,3 @@
+isPrime:
+    daca < 2 bool = 0
+    daca 

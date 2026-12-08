@@ -1,0 +1,61 @@
+GHID PENTRU PREZENTARE
+=====================
+Toate căile sunt relative la directorul Lab5-6.
+Pentru fișierele Java de mai jos, prefixul este src/main/java/socialnetwork/.
+
+LAB 5 - JDBC
+------------
+1. Baza de date: database.sql, liniile 1-19.
+   Creează socialnetwork, users și friendships, cu chei externe și ON DELETE CASCADE.
+
+2. CRUD și validare:
+   repository/UtilizatorDbRepository.java, liniile 31-124.
+   repository/PrietenieDbRepository.java, liniile 32-114.
+   Metodele folosesc DriverManager, PreparedStatement și try-with-resources.
+   save/update validează înainte de SQL; SQLException devine RepositoryException.
+   Contractul cu rezultatul null este în repository/Repository.java, liniile 13-48.
+
+3. ID generat de PostgreSQL:
+   repository/UtilizatorDbRepository.java, liniile 32-49: INSERT ... RETURNING id.
+   domain/Entity.java, liniile 19-21: setId.
+   validation/UserValidator.java, liniile 9-28: ID null permis la creare în DATABASE.
+   service/UserService.java, liniile 38-43: returnează ID-ul.
+   ui/Console.java, liniile 107-113: îl afișează după adăugare.
+   service/UserService.java, liniile 50-60: ștergerea în DATABASE folosește cascada SQL.
+
+4. Configurare și erori:
+   src/main/resources/config.properties, liniile 1-6: DATABASE / FILE / MEMORY.
+   repository/RepositoryFactory.java, liniile 26-54: alege repository-ul din config.
+   build.gradle.kts, liniile 10-12: driverul PostgreSQL 42.7.7.
+   ui/Console.java, liniile 71-73; Main.java, liniile 53-55:
+   afișează mesajele de eroare fără stack trace.
+
+LAB 6 - PAGINARE
+----------------
+1. Clasele: util/paging/Pageable.java, Page.java și PagingRepository.java.
+   util/paging/Pageable.java, liniile 7-13:
+   respinge pagina negativă și dimensiunea <= 0.
+
+2. Utilizatori: repository/UtilizatorDbRepository.java, liniile 126-153.
+   COUNT(*), ORDER BY id, LIMIT și OFFSET pe aceeași conexiune.
+
+3. Prieteni: repository/PrietenieDbRepository.java, liniile 116-150.
+   Un SELECT cu JOIN users, id1 = ? OR id2 = ?, LIMIT și OFFSET.
+   O pagină după ultima pagină are lista goală și păstrează numărul total.
+
+4. Service și consolă:
+   service/UserService.java, liniile 86-95; service/FriendshipService.java, 68-73.
+   ui/Console.java, liniile 58-65, 81-93 și 116-134: navigare n/p/q
+   și mesajul „Pagina x din y”. Paginarea se folosește doar în DATABASE.
+   src/main/resources/config.properties, linia 7: page.size.
+   Main.java, liniile 29-52: citește dimensiunea paginii.
+
+CUM RULEZI
+----------
+PostgreSQL 16 este instalat local în /home/dan/.local/ubb-postgresql.
+Baza socialnetwork și tabelele există deja.
+Pentru DATABASE, setează repository.type=DATABASE în config.properties,
+apoi rulează ./runDB din directorul Lab5-6. Scriptul pornește PostgreSQL
+local dacă este oprit și rulează aplicația prin Gradle.
+Pentru FILE sau MEMORY, schimbă doar repository.type.
+Gradle Wrapper este în gradlew și gradle/wrapper/.

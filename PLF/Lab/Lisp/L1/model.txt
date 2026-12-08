@@ -1,0 +1,36 @@
+4. a)
+
+suma([a1, ..., an], [b1, ..., bn]) =
+    [], daca n = 0
+    [a1 + b1] (+) suma([a2, ..., an], [b2, ..., bn]), altfel
+
+; (+) = concatenare liste
+
+
+4. b)
+
+atomi(l) =
+    [], daca l = []
+    [l], daca l e atom
+    atomi(l1) (+) atomi([l2, ..., ln]), daca l = [l1, ..., ln]
+
+4. c)
+inversareAux(l1, ..., ln, acc) =
+    acc, daca n = 0
+    inversareAux(l2, ..., ln, [l1] (+) acc), daca l1 e atom
+    acc (+) [inversareAux(l1, [])] (+) inversareAux(l2, ..., ln, []), altfel
+
+inversare(l1, ..., ln) =
+    inversareAux(l1, ..., ln, [])
+
+
+4. d)
+
+maxim([l1, ..., ln]) =
+    gol, daca n = 0
+    l1, daca l1 e numar si maxim([l2, ..., ln]) = ∅
+    max(l1, maxim([l2, ..., ln])), daca l1 e numar si maxim([l2, ..., ln]) ≠ ∅
+    maxim([l2, ..., ln]), altfel
+
+(cons (1) (2 3 4)) -> ((1) 2 3 4)
+(append (1) (2 3 4)) -> (1 2 3 4)
