@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="socialnetwork.controller.MainController" prefWidth="1160" prefHeight="780">
+    <top>
+        <VBox spacing="6" styleClass="header">
+            <Label text="Retea de socializare" styleClass="title"/>
+            <Label text="Selectati un utilizator pentru a-i gestiona prietenii si cererile."/>
+        </VBox>
+    </top>
+    <center>
+        <SplitPane dividerPositions="0.43">
+            <items>
+                <VBox spacing="12" styleClass="panel">
+                    <Label text="Utilizatori" styleClass="section-title"/>
+                    <HBox spacing="8">
+                        <Button text="Adauga" onAction="#onAdd"/>
+                        <Button fx:id="editButton" text="Modifica" onAction="#onEdit"/>
+                        <Button fx:id="deleteButton" text="Sterge" onAction="#onDelete"/>
+                        <Button text="Actualizeaza" onAction="#onRefresh"/>
+                    </HBox>
+                    <TableView fx:id="usersTable" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="Niciun utilizator"/></placeholder>
+                        <columns>
+                            <TableColumn fx:id="userIdColumn" text="ID" prefWidth="65" sortable="false"/>
+                            <TableColumn fx:id="firstNameColumn" text="Prenume" prefWidth="175" sortable="false"/>
+                            <TableColumn fx:id="lastNameColumn" text="Nume" prefWidth="175" sortable="false"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="12" alignment="CENTER">
+                        <Button fx:id="usersPrevious" text="Inapoi" onAction="#onUsersPrevious"/>
+                        <Label fx:id="usersPageLabel" text="Pagina 1 din 1"/>
+                        <Button fx:id="usersNext" text="Inainte" onAction="#onUsersNext"/>
+                    </HBox>
+                </VBox>
+                <VBox spacing="12" styleClass="panel">
+                    <Label fx:id="currentUserLabel" text="Selectati un utilizator din tabel" styleClass="section-title"/>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <TextField fx:id="recipientField" promptText="ID destinatar" HBox.hgrow="ALWAYS" onAction="#onSend"/>
+                        <Button fx:id="sendButton" text="Trimite cerere" onAction="#onSend"/>
+                    </HBox>
+                    <Label text="Prieteni" styleClass="section-title"/>
+                    <TableView fx:id="friendsTable" prefHeight="190" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="Niciun prieten"/></placeholder>
+                        <columns>
+                            <TableColumn fx:id="friendIdColumn" text="ID" prefWidth="65" sortable="false"/>
+                            <TableColumn fx:id="friendFirstNameColumn" text="Prenume" prefWidth="220" sortable="false"/>
+                            <TableColumn fx:id="friendLastNameColumn" text="Nume" prefWidth="220" sortable="false"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="12" alignment="CENTER">
+                        <Button fx:id="friendsPrevious" text="Inapoi" onAction="#onFriendsPrevious"/>
+                        <Label fx:id="friendsPageLabel" text="Pagina 1 din 1"/>
+                        <Button fx:id="friendsNext" text="Inainte" onAction="#onFriendsNext"/>
+                    </HBox>
+                    <Label text="Cereri primite" styleClass="section-title"/>
+                    <TableView fx:id="requestsTable" prefHeight="200" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="Nicio cerere primita"/></placeholder>
+                        <columns>
+                            <TableColumn fx:id="requestIdColumn" text="ID" prefWidth="55" sortable="false"/>
+                            <TableColumn fx:id="senderColumn" text="De la (ID)" prefWidth="100" sortable="false"/>
+                            <TableColumn fx:id="statusColumn" text="Status" prefWidth="120" sortable="false"/>
+                            <TableColumn fx:id="dateColumn" text="Data" prefWidth="215" sortable="false"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="8">
+                        <Button fx:id="approveButton" text="Accepta" onAction="#onApprove" disable="true"/>
+                        <Button fx:id="rejectButton" text="Refuza" onAction="#onReject" disable="true"/>
+                    </HBox>
+                </VBox>
+            </items>
+        </SplitPane>
+    </center>
+</BorderPane>

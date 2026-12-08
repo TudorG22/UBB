@@ -1,0 +1,17 @@
+GHID PENTRU PREZENTARE - LAB 7
+
+Pornire: vezi readme.txt. Aplica friend_requests.sql pe baza existenta din
+Lab 5/6, apoi ./compile si ./run din directorul Lab7.
+
+Implementarile din Lab 5, Lab 6 si Lab 7 A/B(1-5) sunt descrise pe cerinte
+in schimbari.md, cu fisiere si linii actualizate.
+
+Demonstratie GUI:
+1. Creeaza suficienti utilizatori pentru doua pagini (page.size din config).
+2. Navigheaza inainte/inapoi; modifica un utilizator din formular.
+3. Sterge ultimul utilizator de pe ultima pagina si observa numarul de pagini.
+4. Selecteaza A, trimite o cerere catre B; incearca si o cerere inversa duplicata.
+5. Selecteaza B si accepta cererea. Verifica prietenia atat la A, cat si la B.
+6. Trimite si refuza o alta cerere; verifica REJECTED si absenta prieteniei.
+7. Verifica friend_requests si friendships in pgAdmin; reporneste aplicatia
+   pentru a verifica persistenta. Un utilizator fara prieteni afiseaza lista goala.

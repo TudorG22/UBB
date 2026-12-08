@@ -1,0 +1,8 @@
+# Default ignored files
+out/*
+build/
+.gradle/
+.gradle-user-home/
+!data/utilizatori.txt
+!data/prietenii.txt
+!data/linii_corupte.txt

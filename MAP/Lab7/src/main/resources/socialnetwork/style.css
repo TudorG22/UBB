@@ -1,0 +1,11 @@
+.root {
+    -fx-font-family: "SansSerif";
+    -fx-font-size: 13px;
+    -fx-background-color: #f4f6f9;
+}
+.header { -fx-padding: 20; -fx-background-color: #e6edf7; }
+.title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #23395b; }
+.section-title { -fx-font-size: 15px; -fx-font-weight: bold; }
+.panel { -fx-padding: 18; }
+.button { -fx-cursor: hand; -fx-padding: 7 12; }
+.table-view { -fx-background-radius: 4; }
