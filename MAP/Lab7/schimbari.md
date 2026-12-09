@@ -1,13 +1,4 @@
 # Schimbări în Lab 5, Lab 6 și Lab 7
-
-Schimbări grupate după cerință, cu fișiere și linii.
-
-Toate căile sunt relative la `Lab7`. Pentru fișierele Java, prefixul este
-`src/main/java/socialnetwork/`, dacă nu este precizată altă cale.
-
-Lab 5 și Lab 6 descriu baza moștenită din `Lab5-6`. Lab 7 descrie modificările
-adăugate în această copie: **A și B(1–5)**.
-
 ## Lab 5 — JDBC și persistență
 
 ### 1. Baza de date si stergerea in cascada

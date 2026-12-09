@@ -1,6 +1,10 @@
 # Shared Java discovery for the local compile/run scripts.
 if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] && [ -x "$JAVA_HOME/bin/javac" ]; then
     task_java_bin="$JAVA_HOME/bin"
+elif [ -x "$PWD/.local-tools/usr/lib/jvm/java-21-openjdk-amd64/bin/javac" ]; then
+    JAVA_HOME="$PWD/.local-tools/usr/lib/jvm/java-21-openjdk-amd64"
+    export JAVA_HOME
+    task_java_bin="$JAVA_HOME/bin"
 elif command -v java >/dev/null 2>&1 && command -v javac >/dev/null 2>&1; then
     task_java_bin=""
 else

@@ -3,6 +3,7 @@ out/*
 build/
 .gradle/
 .gradle-user-home/
+.local-tools/
 !data/utilizatori.txt
 !data/prietenii.txt
 !data/linii_corupte.txt

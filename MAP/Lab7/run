@@ -3,4 +3,11 @@ set -eu
 cd "$(dirname "$0")"
 . ./java-env.sh
 
+if [ -d .local-tools/pgdata ]; then
+    task_pg_ctl="$PWD/.local-tools/usr/lib/postgresql/16/bin/pg_ctl"
+    if ! "$task_pg_ctl" -D .local-tools/pgdata status >/dev/null 2>&1; then
+        "$task_pg_ctl" -D .local-tools/pgdata -l .local-tools/postgresql.log -w start
+    fi
+fi
+
 exec ./gradlew run --quiet --console=plain
