@@ -3,10 +3,13 @@ GO
 
 -- date de test
 INSERT INTO Marci (nume) VALUES
-('BMW'), ('Audi'), ('Mercedes-Benz');
+('BMW'), ('Audi'), ('Mercedes-Benz'), ('Ford'), ('Volkswagen'),
+('Toyota'), ('Skoda'), ('Dacia'), ('Renault'), ('Peugeot');
 
 INSERT INTO Modele (id_marca, nume) VALUES
-(1, 'Seria 3'), (1, 'X5'), (2, 'A4'), (3, 'C-Class');
+(1, 'Seria 3'), (1, 'X5'), (2, 'A4'), (3, 'C-Class'),
+(4, 'Focus'), (5, 'Golf'), (6, 'Corolla'), (7, 'Octavia'),
+(8, 'Duster'), (9, 'Megane');
 
 INSERT INTO Bolizi (id_model, an_fabricatie, kilometraj, VIN) VALUES
 (1, 2021, 65000, 'WBA8E9G50MNU12345'),
@@ -29,7 +32,12 @@ INSERT INTO Achizitii (id_bolid, id_samsar, pret, data_achizitie) VALUES
 (2, 2, 22000.00, '2024-06-20'),
 (3, 1, 25000.00, '2025-02-10'),
 (4, 2, 19500.00, '2024-09-05'),
-(5, 1, 28000.00, '2025-05-18');
+(5, 1, 28000.00, '2025-05-18'),
+(1, 2, 17000.00, '2025-08-12'),
+(2, 1, 21000.00, '2025-09-20'),
+(4, 1, 18500.00, '2025-10-05'),
+(1, 1, 16000.00, '2026-03-10'),
+(2, 2, 20000.00, '2026-04-15');
 
 INSERT INTO Vanzari (id_bolid, id_client, pret, data_vanzare) VALUES
 (1, 1, 22500.00, '2024-07-15'),
@@ -43,14 +51,20 @@ INSERT INTO Negocieri (id_bolid, id_client, pret_cerut, oferta_primita, pret_fin
 (4, 2, 25500.00, 24500.00, 24500.00, '2025-01-17');
 
 INSERT INTO TipuriInvestitii (nume) VALUES
-('Revizie'), ('Reparatie'), ('Detailing');
+('Revizie'), ('Reparatie'), ('Detailing'), ('Anvelope'), ('Frane'),
+('Baterie'), ('Distributie'), ('Climatizare'), ('Vopsitorie'), ('ITP');
 
 INSERT INTO Investitii (id_bolid, id_tip_investitie, detalii, cost, data_investitie) VALUES
 (1, 1, 'Schimb ulei si filtre', 650.00, '2024-04-01'),
 (2, 2, 'Inlocuire amortizoare', 1400.00, '2024-07-01'),
 (3, 3, 'Polish exterior', 800.00, '2025-03-01'),
 (4, 2, 'Reparatie cutie viteze', 2200.00, '2024-10-10'),
-(5, 1, 'Revizie completa', 1200.00, '2025-06-01');
+(5, 1, 'Revizie completa', 1200.00, '2025-06-01'),
+(1, 4, 'Montare anvelope noi', 1800.00, '2024-04-15'),
+(2, 5, 'Schimb discuri si placute', 1500.00, '2024-07-10'),
+(3, 6, 'Inlocuire baterie', 700.00, '2025-03-15'),
+(4, 7, 'Schimb kit distributie', 2000.00, '2024-11-05'),
+(5, 8, 'Incarcare freon', 300.00, '2025-06-10');
 
 INSERT INTO Dotari (nume) VALUES
 ('Navigatie'), ('Piele'), ('Camera marsarier'), ('Scaune incalzite');

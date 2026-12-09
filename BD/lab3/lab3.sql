@@ -1,189 +1,183 @@
 USE BDBisnitar;
 GO
 
--- Istoricul retine versiunile aplicate. Versiunea 0 este cea initiala.
-IF OBJECT_ID('dbo.IstoricVersiuni', 'U') IS NULL
-BEGIN
-    CREATE TABLE IstoricVersiuni (numar INT PRIMARY KEY);
-    INSERT INTO IstoricVersiuni VALUES (0);
-END;
-GO
-
--- Fiecare versiune noua are o procedura pentru aplicare si una pentru anulare.
-IF OBJECT_ID('dbo.PasiVersiune', 'U') IS NULL
-BEGIN
-    CREATE TABLE PasiVersiune
+-- Fiecare modificare primeste automat un numar si retine comanda inversa.
+IF OBJECT_ID('IstoricModificari') IS NULL
+    CREATE TABLE IstoricModificari
     (
-        numar INT PRIMARY KEY,
-        procedura_aplicare VARCHAR(100),
-        procedura_anulare VARCHAR(100)
+        numar INT PRIMARY KEY IDENTITY(1,1),
+        comanda VARCHAR(MAX) NOT NULL,
+        inversa VARCHAR(MAX) NOT NULL,
+        versiuneaCurenta INT
     );
+GO
+
+SELECT * FROM IstoricModificari;
+GO;
+
+-- Executa modificarea si o salveaza numai daca a reusit.
+CREATE OR ALTER PROCEDURE AplicaModificare
+    @comanda VARCHAR(MAX), @inversa VARCHAR(MAX)
+AS
+BEGIN
+    SET XACT_ABORT ON;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        EXEC (@comanda);
+        INSERT INTO IstoricModificari(comanda, inversa) VALUES (@comanda, @inversa);
+        UPDATE IstoricModificari SET IstoricModificari.versiuneaCurenta = IstoricModificari.versiuneaCurenta + 1;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
 END;
 GO
 
-DROP PROCEDURE IF EXISTS SchimbaVersiunea;
-DROP PROCEDURE IF EXISTS VinVarchar;
-DROP PROCEDURE IF EXISTS VinChar;
-DROP PROCEDURE IF EXISTS AdaugaDefault;
-DROP PROCEDURE IF EXISTS StergeDefault;
-DROP PROCEDURE IF EXISTS CreeazaRevizii;
-DROP PROCEDURE IF EXISTS StergeRevizii;
-DROP PROCEDURE IF EXISTS AdaugaDataRevizie;
-DROP PROCEDURE IF EXISTS StergeDataRevizie;
-DROP PROCEDURE IF EXISTS AdaugaCheieStraina;
-DROP PROCEDURE IF EXISTS StergeCheieStraina;
-GO
-
--- 0 -> 1: modifica tipul unei coloane.
-CREATE PROCEDURE VinVarchar
+-- 1. Modifica tipul coloanei VIN.
+CREATE OR ALTER PROCEDURE VinVarchar
 AS
 BEGIN
-    ALTER TABLE Bolizi ALTER COLUMN VIN VARCHAR(17) NULL;
-    INSERT INTO IstoricVersiuni VALUES (1);
+    -- Nu salvam un pas daca tipul este deja VARCHAR.
+    IF EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS
+               WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'Bolizi'
+               AND COLUMN_NAME = 'VIN' AND DATA_TYPE = 'varchar')
+        RETURN;
+    EXEC AplicaModificare
+        'ALTER TABLE Bolizi ALTER COLUMN VIN VARCHAR(17) NULL',
+        'ALTER TABLE Bolizi ALTER COLUMN VIN CHAR(17) NULL';
 END;
 GO
 
--- 1 -> 0: revine la tipul initial.
-CREATE PROCEDURE VinChar
+CREATE OR ALTER PROCEDURE VinChar
 AS
 BEGIN
-    ALTER TABLE Bolizi ALTER COLUMN VIN CHAR(17) NULL;
-    DELETE FROM IstoricVersiuni WHERE numar = 1;
+    IF EXISTS (SELECT * FROM INFORMATION_SCHEMA.COLUMNS
+               WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'Bolizi'
+               AND COLUMN_NAME = 'VIN' AND DATA_TYPE = 'char')
+        RETURN;
+    EXEC AplicaModificare
+        'ALTER TABLE Bolizi ALTER COLUMN VIN CHAR(17) NULL',
+        'ALTER TABLE Bolizi ALTER COLUMN VIN VARCHAR(17) NULL';
 END;
 GO
 
--- 1 -> 2: adauga o valoare implicita.
-CREATE PROCEDURE AdaugaDefault
+-- 2. Adauga/sterge valoarea implicita.
+CREATE OR ALTER PROCEDURE AdaugaDefault
 AS
 BEGIN
-    ALTER TABLE Bolizi
-    ADD CONSTRAINT DF_Bolizi_Kilometraj DEFAULT 0 FOR kilometraj;
-    INSERT INTO IstoricVersiuni VALUES (2);
+    EXEC AplicaModificare
+        'ALTER TABLE Bolizi ADD CONSTRAINT DF_Bolizi_Kilometraj DEFAULT 0 FOR kilometraj',
+        'ALTER TABLE Bolizi DROP CONSTRAINT DF_Bolizi_Kilometraj';
 END;
 GO
 
--- 2 -> 1: sterge valoarea implicita.
-CREATE PROCEDURE StergeDefault
+CREATE OR ALTER PROCEDURE StergeDefault
 AS
 BEGIN
-    ALTER TABLE Bolizi DROP CONSTRAINT DF_Bolizi_Kilometraj;
-    DELETE FROM IstoricVersiuni WHERE numar = 2;
+    EXEC AplicaModificare
+        'ALTER TABLE Bolizi DROP CONSTRAINT DF_Bolizi_Kilometraj',
+        'ALTER TABLE Bolizi ADD CONSTRAINT DF_Bolizi_Kilometraj DEFAULT 0 FOR kilometraj';
 END;
 GO
 
--- 2 -> 3: creeaza o tabela.
-CREATE PROCEDURE CreeazaRevizii
+-- 3. Creeaza/sterge tabela Revizii.
+CREATE OR ALTER PROCEDURE CreeazaRevizii
 AS
 BEGIN
-    CREATE TABLE Revizii
-    (
-        id_revizie INT PRIMARY KEY IDENTITY(1,1),
-        id_bolid INT
-    );
-    INSERT INTO IstoricVersiuni VALUES (3);
+    EXEC AplicaModificare
+        'CREATE TABLE Revizii (id_revizie INT PRIMARY KEY IDENTITY(1,1), id_bolid INT)',
+        'DROP TABLE Revizii';
 END;
 GO
 
--- 3 -> 2: sterge tabela.
-CREATE PROCEDURE StergeRevizii
+CREATE OR ALTER PROCEDURE StergeRevizii
 AS
 BEGIN
-    DROP TABLE Revizii;
-    DELETE FROM IstoricVersiuni WHERE numar = 3;
+    -- Retinem si campul/cheia adaugate prin procedurile de mai jos.
+    DECLARE @inversa VARCHAR(MAX);
+    SET @inversa = 'CREATE TABLE Revizii (id_revizie INT PRIMARY KEY IDENTITY(1,1), id_bolid INT);';
+    IF COL_LENGTH('Revizii', 'data_revizie') IS NOT NULL
+        SET @inversa = @inversa + 'ALTER TABLE Revizii ADD data_revizie DATE;';
+    IF OBJECT_ID('FK_Revizii_Bolizi', 'F') IS NOT NULL
+        SET @inversa = @inversa + 'ALTER TABLE Revizii ADD CONSTRAINT FK_Revizii_Bolizi FOREIGN KEY (id_bolid) REFERENCES Bolizi(id_bolid);';
+    EXEC AplicaModificare 'DROP TABLE Revizii', @inversa;
 END;
 GO
 
--- 3 -> 4: adauga un camp.
-CREATE PROCEDURE AdaugaDataRevizie
+-- 4. Adauga/sterge campul data_revizie.
+CREATE OR ALTER PROCEDURE AdaugaDataRevizie
 AS
 BEGIN
-    ALTER TABLE Revizii ADD data_revizie DATE;
-    INSERT INTO IstoricVersiuni VALUES (4);
+    EXEC AplicaModificare
+        'ALTER TABLE Revizii ADD data_revizie DATE',
+        'ALTER TABLE Revizii DROP COLUMN data_revizie';
 END;
 GO
 
--- 4 -> 3: sterge campul.
-CREATE PROCEDURE StergeDataRevizie
+CREATE OR ALTER PROCEDURE StergeDataRevizie
 AS
 BEGIN
-    ALTER TABLE Revizii DROP COLUMN data_revizie;
-    DELETE FROM IstoricVersiuni WHERE numar = 4;
+    EXEC AplicaModificare
+        'ALTER TABLE Revizii DROP COLUMN data_revizie',
+        'ALTER TABLE Revizii ADD data_revizie DATE';
 END;
 GO
 
--- 4 -> 5: creeaza o cheie straina.
-CREATE PROCEDURE AdaugaCheieStraina
+-- 5. Adauga/sterge cheia straina.
+CREATE OR ALTER PROCEDURE AdaugaCheieStraina
 AS
 BEGIN
-    ALTER TABLE Revizii
-    ADD CONSTRAINT FK_Revizii_Bolizi
-    FOREIGN KEY (id_bolid) REFERENCES Bolizi(id_bolid);
-    INSERT INTO IstoricVersiuni VALUES (5);
+    EXEC AplicaModificare
+        'ALTER TABLE Revizii ADD CONSTRAINT FK_Revizii_Bolizi FOREIGN KEY (id_bolid) REFERENCES Bolizi(id_bolid)',
+        'ALTER TABLE Revizii DROP CONSTRAINT FK_Revizii_Bolizi';
 END;
 GO
 
--- 5 -> 4: sterge cheia straina.
-CREATE PROCEDURE StergeCheieStraina
+CREATE OR ALTER PROCEDURE StergeCheieStraina
 AS
 BEGIN
-    ALTER TABLE Revizii DROP CONSTRAINT FK_Revizii_Bolizi;
-    DELETE FROM IstoricVersiuni WHERE numar = 5;
+    EXEC AplicaModificare
+        'ALTER TABLE Revizii DROP CONSTRAINT FK_Revizii_Bolizi',
+        'ALTER TABLE Revizii ADD CONSTRAINT FK_Revizii_Bolizi FOREIGN KEY (id_bolid) REFERENCES Bolizi(id_bolid)';
 END;
 GO
 
-IF NOT EXISTS (SELECT 1 FROM PasiVersiune WHERE numar = 1)
-    INSERT INTO PasiVersiune VALUES (1, 'VinVarchar', 'VinChar');
-IF NOT EXISTS (SELECT 1 FROM PasiVersiune WHERE numar = 2)
-    INSERT INTO PasiVersiune VALUES (2, 'AdaugaDefault', 'StergeDefault');
-IF NOT EXISTS (SELECT 1 FROM PasiVersiune WHERE numar = 3)
-    INSERT INTO PasiVersiune VALUES (3, 'CreeazaRevizii', 'StergeRevizii');
-IF NOT EXISTS (SELECT 1 FROM PasiVersiune WHERE numar = 4)
-    INSERT INTO PasiVersiune VALUES (4, 'AdaugaDataRevizie', 'StergeDataRevizie');
-IF NOT EXISTS (SELECT 1 FROM PasiVersiune WHERE numar = 5)
-    INSERT INTO PasiVersiune VALUES (5, 'AdaugaCheieStraina', 'StergeCheieStraina');
-GO
-
--- Apeleaza procedurile necesare pana la versiunea ceruta.
-CREATE PROCEDURE SchimbaVersiunea @versiune INT
+-- Undo: anuleaza ultimele @pasi modificari, in ordine inversa.
+CREATE OR ALTER PROCEDURE SchimbaVersiunea @versiunea INT
 AS
 BEGIN
-    IF @versiune IS NULL OR @versiune < 0 OR
-       @versiune > (SELECT MAX(numar) FROM PasiVersiune)
+    DECLARE @pasi INT;
+    SET @pasi = @versiuneaCurenta - @versiunea;
+
+    IF @pasi IS NULL OR @pasi < 0 OR @pasi > (SELECT COUNT(*) FROM IstoricModificari)
     BEGIN
-        RAISERROR('Versiune necunoscuta.', 16, 1);
+        RAISERROR('Numar de versiune invalid.', 16, 1);
         RETURN;
     END;
 
-    DECLARE @curenta INT;
-    DECLARE @procedura VARCHAR(100);
-    SELECT @curenta = MAX(numar) FROM IstoricVersiuni;
-
-    WHILE @curenta < @versiune
-    BEGIN
-        SET @procedura = (SELECT procedura_aplicare FROM PasiVersiune
-                         WHERE numar = @curenta + 1);
-        IF @procedura IS NULL
+    DECLARE @numar INT, @inversa VARCHAR(MAX);
+    SET XACT_ABORT ON;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        WHILE @pasi > 0
         BEGIN
-            RAISERROR('Lipseste un pas de versiune.', 16, 1);
-            RETURN;
+            SELECT TOP 1 @numar = numar, @inversa = inversa
+            FROM IstoricModificari ORDER BY numar DESC;
+            EXEC (@inversa);
+            DELETE FROM IstoricModificari WHERE numar = @numar;
+            UPDATE IstoricModificari SET IstoricModificari.versiuneaCurenta = @versiunea;
         END;
-        EXEC @procedura;
-        SET @curenta = @curenta + 1;
-    END;
-
-    WHILE @curenta > @versiune
-    BEGIN
-        SET @procedura = (SELECT procedura_anulare FROM PasiVersiune
-                         WHERE numar = @curenta);
-        IF @procedura IS NULL
-        BEGIN
-            RAISERROR('Lipseste un pas de versiune.', 16, 1);
-            RETURN;
-        END;
-        EXEC @procedura;
-        SET @curenta = @curenta - 1;
-    END;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
 END;
 GO
 
 
+EXEC AplicaModificare @comanda=VinVarchar, @inversa=VinChar
+EXEC SchimbaVersiunea @pasi=5
